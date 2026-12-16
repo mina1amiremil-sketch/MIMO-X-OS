@@ -1,0 +1,39 @@
+name: Build MIMO-X OS ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: "Target architecture (amd64 for x32+x64 .exe, i386 for x32-only)"
+        required: true
+        default: "amd64"
+        type: choice
+        options:
+          - amd64
+          - i386
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout MIMO-X OS configuration
+        uses: actions/checkout@v4
+
+      - name: Free runner disk space for ISO build
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android
+          df -h
+
+      - name: Build MIMO-X OS.iso
+        run: |
+          chmod +x build-mimo-x-os.sh auto/config config/hooks/live/*.hook.chroot config/includes.chroot/usr/local/bin/mimo-* || true
+          sudo ./build-mimo-x-os.sh ${{ inputs.arch }}
+
+      - name: Upload compiled MIMO-X OS.iso
+        uses: actions/upload-artifact@v4
+        with:
+          name: mimo-x-os-${{ inputs.arch }}-iso
+          path: |
+            MIMO-X OS.iso
+            MIMO-X OS.iso.sha256
+          retention-days: 14
