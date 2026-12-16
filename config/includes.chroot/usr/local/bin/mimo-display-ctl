@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+MODE="${1:-gui}"
+mapfile -t OUTS < <(xrandr --query | awk '/ connected/{print $1}')
+
+if [[ "$MODE" == "gui" ]]; then
+  exec arandr
+elif [[ "${#OUTS[@]}" -lt 2 ]]; then
+  exec xrandr --auto
+elif [[ "$MODE" == "extend" ]]; then
+  CMD=(xrandr --output "${OUTS[0]}" --auto --primary)
+  for ((i=1; i<${#OUTS[@]}; i++)); do
+    CMD+=(--output "${OUTS[$i]}" --auto --right-of "${OUTS[$((i-1))]}")
+  done
+  exec "${CMD[@]}"
+elif [[ "$MODE" == "duplicate" ]]; then
+  CMD=(xrandr --output "${OUTS[0]}" --auto --primary)
+  for ((i=1; i<${#OUTS[@]}; i++)); do
+    CMD+=(--output "${OUTS[$i]}" --auto --same-as "${OUTS[0]}")
+  done
+  exec "${CMD[@]}"
+fi

@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "==> [MIMO-X] Configuring OS branding..."
+cat >/etc/os-release <<'EOF'
+PRETTY_NAME="MIMO-X OS 2.4"
+NAME="MIMO-X OS"
+VERSION_ID="2.4"
+ID=mimox
+ID_LIKE=debian
+HOME_URL="https://mimows.local"
+EOF
+
+echo "MIMO-X" > /etc/hostname
+
+if [[ "$(dpkg --print-architecture)" == "amd64" ]]; then
+  echo "==> [MIMO-X] Enabling i386 multiarch for x32 + x64 .exe support..."
+  dpkg --add-architecture i386
+  apt-get update
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    wine32 libgl1-mesa-dri:i386 mesa-vulkan-drivers:i386 || true
+  if apt-cache show dxvk >/dev/null 2>&1; then
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends dxvk || true
+  fi
+fi
+
+echo "==> [MIMO-X] Configuring ZRAM (50% RAM, swappiness=10) for 1 GB devices..."
+cat >/etc/default/zramswap <<'EOF'
+ALGO=lz4
+PERCENT=50
+PRIORITY=100
+EOF
+echo "vm.swappiness=10" > /etc/sysctl.d/99-mimo-zram.conf
+
+echo "==> [MIMO-X] Generating locales & Shift+Alt keyboard switching..."
+sed -i "s/^# *en_US.UTF-8/en_US.UTF-8/" /etc/locale.gen
+sed -i "s/^# *ar_EG.UTF-8/ar_EG.UTF-8/" /etc/locale.gen
+locale-gen
+update-locale LANG=en_US.UTF-8
+
+cat >/etc/default/keyboard <<'EOF'
+XKBMODEL="pc105"
+XKBLAYOUT="us,ara"
+XKBVARIANT=""
+XKBOPTIONS="grp:alt_shift_toggle"
+BACKSPACE="guess"
+EOF
+
+chmod +x /usr/local/bin/mimo-* 2>/dev/null || true
+
+# Keep Desktop clean (only This PC and Recycle Bin; installer lives in Start Menu)
+rm -f /etc/skel/Desktop/install-debian.desktop /usr/share/applications/install-debian.desktop 2>/dev/null || true
+
+
+
+echo "==> [MIMO-X] Enabling NetworkManager, Bluetooth & ZRAM services..."
+systemctl enable NetworkManager || true
+systemctl enable bluetooth || true
+systemctl enable zramswap || true
