@@ -27,13 +27,10 @@ jobs:
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android
           df -h
 
-      - name: Build MIMO-X OS.iso inside Debian 12 container
+      - name: Build MIMO-X OS.iso
         run: |
           chmod +x build-mimo-x-os.sh auto/config config/hooks/live/*.hook.chroot config/includes.chroot/usr/local/bin/mimo-* || true
-          docker run --rm --privileged \
-            -v "${{ github.workspace }}:/build" -w /build \
-            debian:bookworm \
-            bash -c "./build-mimo-x-os.sh '${{ inputs.arch }}'"
+          sudo ./build-mimo-x-os.sh "${{ inputs.arch }}"
 
       - name: Publish fast resumable download on GitHub Releases
         env:
