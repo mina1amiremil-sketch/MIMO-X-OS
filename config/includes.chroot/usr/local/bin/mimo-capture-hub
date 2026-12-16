@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+import os
+import subprocess
+from datetime import datetime
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk
+
+PIC_DIR = os.path.expanduser("~/Pictures/MIMO-Captures")
+VID_DIR = os.path.expanduser("~/Videos/MIMO-Captures")
+os.makedirs(PIC_DIR, exist_ok=True)
+os.makedirs(VID_DIR, exist_ok=True)
+
+def is_recording():
+    return subprocess.run(["pgrep", "-x", "ffmpeg"], stdout=subprocess.DEVNULL).returncode == 0
+
+class CapturePopup(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="MIMO-X OS Capture")
+        self.set_decorated(False)
+        self.set_keep_above(True)
+        self.set_position(Gtk.WindowPosition.MOUSE)
+        self.set_border_width(10)
+        self.set_default_size(230, 145)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.add(box)
+
+        lbl = Gtk.Label(label="Capture & Recording")
+        box.pack_start(lbl, False, False, 2)
+
+        btn_shot = Gtk.Button(label="Screenshot")
+        btn_shot.connect("clicked", self.take_screenshot)
+        box.pack_start(btn_shot, True, True, 0)
+
+        btn_rec = Gtk.Button(label="Stop Recording" if is_recording() else "Screen Recorder")
+        btn_rec.connect("clicked", self.toggle_record)
+        box.pack_start(btn_rec, True, True, 0)
+
+        btn_open = Gtk.Button(label="Open Saved Files")
+        btn_open.connect("clicked", self.open_folder)
+        box.pack_start(btn_open, True, True, 0)
+
+        self.connect("focus-out-event", lambda *_: Gtk.main_quit())
+
+    def take_screenshot(self, _):
+        self.hide()
+        while Gtk.events_pending():
+            Gtk.main_iteration()
+        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+        out = os.path.join(PIC_DIR, f"MIMO_Shot_{ts}.jpg")
+        subprocess.Popen(["xfce4-screenshooter", "-f", "-s", out])
+        Gtk.main_quit()
+
+    def toggle_record(self, _):
+        if is_recording():
+            subprocess.run(["pkill", "-INT", "-x", "ffmpeg"])
+        else:
+            ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+            out = os.path.join(VID_DIR, f"MIMO_Rec_{ts}.mp4")
+            subprocess.Popen([
+                "ffmpeg", "-y", "-f", "x11grab", "-framerate", "30",
+                "-i", os.environ.get("DISPLAY", ":0.0"),
+                "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", out
+            ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        Gtk.main_quit()
+
+    def open_folder(self, _):
+        subprocess.Popen(["thunar", PIC_DIR])
+        Gtk.main_quit()
+
+win = CapturePopup()
+win.show_all()
+Gtk.main()

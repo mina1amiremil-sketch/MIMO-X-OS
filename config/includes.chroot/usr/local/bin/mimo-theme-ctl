@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+MODE="${1:-toggle}"
+if [[ "$MODE" == "toggle" ]]; then
+  if xfconf-query -c xsettings -p /Net/ThemeName | grep -qi dark; then
+    MODE="light"
+  else
+    MODE="dark"
+  fi
+fi
+
+if [[ "$MODE" == "dark" ]]; then
+  xfconf-query -c xsettings -p /Net/ThemeName -s "Adwaita-dark"
+  xfconf-query -c xfwm4 -p /general/theme -s "Default-xhdpi"
+else
+  xfconf-query -c xsettings -p /Net/ThemeName -s "Adwaita"
+  xfconf-query -c xfwm4 -p /general/theme -s "Default"
+fi
