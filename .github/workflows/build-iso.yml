@@ -24,10 +24,13 @@ jobs:
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android
           df -h
 
-      - name: Build MIMO-X OS.iso
+      - name: Build MIMO-X OS.iso inside Debian 12 container
         run: |
           chmod +x build-mimo-x-os.sh auto/config config/hooks/live/*.hook.chroot config/includes.chroot/usr/local/bin/mimo-* || true
-          sudo ./build-mimo-x-os.sh ${{ inputs.arch }}
+          docker run --rm --privileged \
+            -v "${{ github.workspace }}:/build" -w /build \
+            debian:bookworm \
+            bash -c "./build-mimo-x-os.sh '${{ inputs.arch }}'"
 
       - name: Upload compiled MIMO-X OS.iso
         uses: actions/upload-artifact@v4
