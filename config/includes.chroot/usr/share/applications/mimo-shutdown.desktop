@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Shut Down
-Comment=Power off computer
-Exec=systemctl poweroff
-Icon=system-shutdown
-Terminal=false
-Categories=System;
