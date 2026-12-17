@@ -10,6 +10,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Build Glass Desktop shell if extracted from source repository
+        if: ${{ hashFiles('desktop-shell/index.html') == '' && hashFiles('package.json') != '' }}
+        run: |
+          npm ci
+          npm run build
+          rm -rf desktop-shell
+          cp -r dist desktop-shell
+
+      - name: Verify Glass Desktop bundle files
+        run: |
+          test -f desktop-shell/index.html
+
       - name: Install Debian Live & ISO toolchain
         run: |
           sudo apt-get update
