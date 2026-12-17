@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Toggle Dark / Light Mode
-Comment=Switch Dark and Light mode without changing wallpaper
-Exec=/usr/local/bin/mimo-theme-ctl toggle
-Icon=preferences-desktop-theme
-Terminal=false
-Categories=Settings;

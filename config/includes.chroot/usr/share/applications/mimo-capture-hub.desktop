@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Capture Hub
-Comment=Screenshot, Screen Recorder, and Saved Files
-Exec=/usr/local/bin/mimo-capture-hub
-Icon=camera-photo
-Terminal=false
-Categories=Utility;
