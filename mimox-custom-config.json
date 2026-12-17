@@ -1,0 +1,151 @@
+{
+  "osName": "MIMO-X OS",
+  "ownerName": "MIMO-X",
+  "hostname": "mimo-x",
+  "isoConfig": {
+    "osName": "MIMO-X OS",
+    "ownerName": "MIMO-X",
+    "volumeLabel": "MIMO_X_OS",
+    "hostname": "mimo-x",
+    "customBootMessage": "WELCOME IN MIMO-X OS",
+    "architecture": "universal",
+    "hardwareProfile": "1gb",
+    "enableZram": true,
+    "enableWindowsCompat": true,
+    "enableWifiDrivers": true,
+    "enableGamingStack": true,
+    "enableDiskInstaller": true,
+    "glassEffectsLevel": "balanced",
+    "accentColor": "sky",
+    "iconStyle": "glass-rounded",
+    "uiLanguage": "en",
+    "keyboardLayouts": [
+      "en-US",
+      "ar-EG"
+    ],
+    "regionCountry": "United States",
+    "includedApps": [
+      "this-pc",
+      "recycle-bin",
+      "iso-studio",
+      "install-os",
+      "files",
+      "terminal",
+      "monitor",
+      "notes",
+      "calculator",
+      "settings"
+    ],
+    "extraPackages": [
+      "browser",
+      "archive",
+      "media"
+    ],
+    "multiDisplayMode": "extend",
+    "monitors": [
+      {
+        "id": "disp-1",
+        "name": "Primary Display",
+        "connector": "eDP-1",
+        "resolution": "1366x768",
+        "scale": 100,
+        "refreshRate": 60,
+        "orientation": "landscape",
+        "brightness": 100,
+        "isPrimary": true,
+        "connected": true,
+        "hardwareDetected": true
+      }
+    ]
+  },
+  "settings": {
+    "theme": "dark",
+    "accentColor": "sky",
+    "iconStyle": "glass-rounded",
+    "taskbarAlign": "center",
+    "desktopIconSize": "medium",
+    "desktopOrder": [
+      "this-pc",
+      "recycle-bin"
+    ],
+    "desktopIconPositions": {
+      "this-pc": {
+        "col": 0,
+        "row": 0
+      },
+      "recycle-bin": {
+        "col": 0,
+        "row": 1
+      }
+    },
+    "pinnedTaskbarApps": [
+      "this-pc",
+      "iso-studio"
+    ],
+    "startPinnedApps": [
+      "this-pc",
+      "files",
+      "terminal",
+      "monitor",
+      "notes",
+      "calculator",
+      "settings",
+      "recycle-bin",
+      "iso-studio",
+      "install-os"
+    ],
+    "showStartRecommended": false,
+    "hiddenRecentFileIds": [
+      "uf-exe-x32",
+      "uf-exe-x64",
+      "uf-2",
+      "uf-3"
+    ],
+    "wallpaperId": "modern",
+    "customWallpaperUrl": null,
+    "customLogoUrl": null,
+    "blurStrength": 22,
+    "glassOpacity": 78,
+    "defaultArch": "universal",
+    "pcHostArch": "x64",
+    "defaultRamProfile": "1gb",
+    "lowRamMode": true,
+    "zramEnabled": true,
+    "wifiEnabled": true,
+    "bluetoothEnabled": true,
+    "airplaneMode": false,
+    "powerMode": "balanced",
+    "brightness": 100,
+    "volumeLevel": 72,
+    "muted": false,
+    "multiDisplayMode": "extend",
+    "selectedMonitorId": "disp-1",
+    "monitors": [
+      {
+        "id": "disp-1",
+        "name": "Primary Display",
+        "connector": "eDP-1",
+        "resolution": "1366x768",
+        "scale": 100,
+        "refreshRate": 60,
+        "orientation": "landscape",
+        "brightness": 100,
+        "isPrimary": true,
+        "connected": true,
+        "hardwareDetected": true
+      }
+    ],
+    "uiLanguage": "en",
+    "keyboardLayouts": [
+      "en-US",
+      "ar-EG"
+    ],
+    "activeKeyboardIndex": 0,
+    "softwareKeyboardMap": true,
+    "regionCountry": "United States",
+    "installedToDisk": false,
+    "installedDisk": "/dev/nvme0n1",
+    "userPasswordHash": "",
+    "passwordHint": ""
+  }
+}
