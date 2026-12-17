@@ -1,62 +1,29 @@
-name: Build MIMO-X OS ISO
+name: Build Full MIMO-X OS.iso (x32 + x64)
 
 on:
   workflow_dispatch:
-    inputs:
-      arch:
-        description: "Target architecture (amd64 for x32+x64 .exe, i386 for x32-only)"
-        required: true
-        default: "amd64"
-        type: choice
-        options:
-          - amd64
-          - i386
-
-permissions:
-  contents: write
 
 jobs:
   build-iso:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout MIMO-X OS configuration
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Free runner disk space for ISO build
+      - name: Install Debian Live & ISO toolchain
         run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android
-          df -h
+          sudo apt-get update
+          sudo apt-get install -y debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin grub-efi-ia32-bin mtools dosfstools e2fsprogs
 
-      - name: Build MIMO-X OS.iso
+      - name: Build Full Graphical MIMO-X OS.iso
         run: |
-          chmod +x build-mimo-x-os.sh auto/config config/hooks/live/*.hook.chroot config/includes.chroot/usr/local/bin/mimo-* || true
-          sudo ./build-mimo-x-os.sh "${{ inputs.arch }}"
+          chmod +x build-mimo-x-os-iso.sh
+          sudo ./build-mimo-x-os-iso.sh
 
-      - name: Publish fast resumable download on GitHub Releases
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          TAG="mimox-${{ inputs.arch }}-build-${{ github.run_number }}"
-          ISO_FILE="MIMO-X OS.iso"
-          SIZE_MB=$(du -m "$ISO_FILE" | cut -f1)
-          echo "Built ISO size: ${SIZE_MB} MB"
-
-          if [[ "$SIZE_MB" -le 1950 ]]; then
-            gh release create "$TAG" "$ISO_FILE" "${ISO_FILE}.sha256" \
-              --title "MIMO-X OS (${{ inputs.arch }}) #${{ github.run_number }}" \
-              --notes "Direct resumable CDN download (${SIZE_MB} MB). Flash with Rufus or Ventoy."
-          else
-            split -b 900M -d "$ISO_FILE" "${ISO_FILE}.part."
-            gh release create "$TAG" ${ISO_FILE}.part.* "${ISO_FILE}.sha256" \
-              --title "MIMO-X OS (${{ inputs.arch }}) #${{ github.run_number }}" \
-              --notes "Split 900 MB parts for fast download. Rejoin with: cat *.part.* > 'MIMO-X OS.iso'"
-          fi
-
-      - name: Upload backup artifact
+      - name: Upload MIMO-X OS.iso Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mimo-x-os-${{ inputs.arch }}-iso
+          name: MIMO-X-OS-ISO
           path: |
             MIMO-X OS.iso
             MIMO-X OS.iso.sha256
-          retention-days: 7
